@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Retrospectiva 2025–2026 • Sargento Juliana</title>
+  <!-- Tailwind CSS utilitário -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fontes tipográficas -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <!-- Folha de estilos externa -->
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Camadas de fundo atmosférico -->
+  <div class="ambient-backdrop"></div>
+  <div id="ambientBlur" class="ambient-blur-photo"></div>
+
+  <!-- Canvas de partículas e confetes -->
+  <canvas id="celebrationCanvas"></canvas>
+
+  <!-- Contêiner principal no formato Story -->
+  <main id="storyShell" class="story-shell">
+    <!-- Capa inicial antes do primeiro story -->
+    <section id="coverScreen" class="cover-screen" aria-label="Capa da retrospectiva">
+      <div class="cover-card">
+        <div class="w-16 h-16 rounded-2xl gold-badge flex items-center justify-center font-serif-display font-bold text-2xl mx-auto mb-4">
+          SJ
+        </div>
+        <p class="text-[11px] uppercase tracking-[0.22em] text-amber-300/90 font-semibold mb-2">
+          Retrospectiva • 2025–2026
+        </p>
+        <h1 class="font-serif-display text-2xl sm:text-3xl font-bold text-white leading-tight mb-2.5">
+          Sargento Juliana
+        </h1>
+        <p class="text-xs sm:text-[13px] text-slate-300/90 leading-relaxed mb-6">
+          Preparamos uma pequena homenagem com fotos e registros de alguns momentos especiais dessa caminhada.
+        </p>
+        <button
+          id="openStoriesBtn"
+          type="button"
+          class="cover-enter-btn w-full py-3 px-5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold text-sm transition flex items-center justify-center gap-2 shadow-lg"
+        >
+          <span>Abrir stories</span>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- Gradiente superior -->
+    <div class="vignette-top"></div>
+
+    <!-- Cabeçalho com barras de progresso e controles -->
+    <header class="relative z-20 pt-3 px-3.5 pb-2">
+      <div id="progressBars" class="flex items-center gap-1.5 mb-3"></div>
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-full gold-badge flex items-center justify-center font-serif-display font-bold text-sm shrink-0">
+            SJ
+          </div>
+          <div class="min-w-0">
+            <div class="text-xs sm:text-sm font-semibold text-white truncate">Sargento Juliana • 2025–2026</div>
+            <div id="storyCounter" class="text-[11px] text-slate-300/80">1 / 22</div>
+          </div>
+        </div>
+
+        <!-- Botões superiores: Música, Pausar/Retomar e Reiniciar -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button
+            id="toggleMusicBtn"
+            type="button"
+            title="Ligar ou desligar música ambiente"
+            class="w-8 h-8 rounded-full glass-pill flex items-center justify-center text-amber-200 hover:bg-white/15 transition"
+            aria-label="Ligar ou desligar música ambiente"
+          >
+            <svg id="musicOnIcon" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 18V5l12-2v13"></path>
+              <circle cx="6" cy="18" r="3"></circle>
+              <circle cx="18" cy="16" r="3"></circle>
+            </svg>
+            <svg id="musicOffIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 18V5l12-2v13"></path>
+              <circle cx="6" cy="18" r="3"></circle>
+              <circle cx="18" cy="16" r="3"></circle>
+              <line x1="3" y1="3" x2="21" y2="21"></line>
+            </svg>
+          </button>
+
+          <button
+            id="togglePauseBtn"
+            type="button"
+            title="Pausar ou retomar (Espaço)"
+            class="w-8 h-8 rounded-full glass-pill flex items-center justify-center text-white hover:bg-white/15 transition"
+            aria-label="Pausar ou retomar story"
+          >
+            <svg id="pauseIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+              <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+            </svg>
+            <svg id="playIcon" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8 5.5v13l10-6.5-10-6.5z"></path>
+            </svg>
+          </button>
+
+          <button
+            id="restartBtn"
+            type="button"
+            title="Reiniciar retrospectiva"
+            class="w-8 h-8 rounded-full glass-pill flex items-center justify-center text-white hover:bg-white/15 transition"
+            aria-label="Reiniciar retrospectiva"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Palco principal da imagem ou vídeo -->
+    <section id="mediaStage" class="media-stage">
+      <div id="mediaFrame" class="media-frame"></div>
+
+      <!-- Mídias organizadas em src/img -->
+      <div id="localImagesPool" class="hidden" aria-hidden="true">
+        <img id="storyImg1" src="src/img/imagem 1.jpg" alt="Imagem 1" />
+        <img id="storyImg2" src="src/img/imagem 2.jpg" alt="Imagem 2" />
+        <img id="storyImg3" src="src/img/imagem 3.jpg" alt="Imagem 3" />
+        <img id="storyImg4" src="src/img/imagem 4.jpg" alt="Imagem 4" />
+        <img id="storyImg5" src="src/img/imagem 5.jpg" alt="Imagem 5" />
+        <img id="storyImg6" src="src/img/imagem 6.jpg" alt="Imagem 6" />
+        <img id="storyImg7" src="src/img/imagem 7.jpg" alt="Imagem 7" />
+        <video id="storyVideo1" src="src/img/video 1.mp4" preload="metadata"></video>
+        <img id="storyImg8" src="src/img/imagem 8.jpg" alt="Imagem 8" />
+        <img id="storyImg9" src="src/img/imagem 9.jpg" alt="Imagem 9" />
+        <img id="storyImg10" src="src/img/imagem 10.jpg" alt="Imagem 10" />
+        <img id="storyImg11" src="src/img/imagem 11.jpg" alt="Imagem 11" />
+        <img id="storyImg12" src="src/img/imagem 12.jpg" alt="Imagem 12" />
+        <img id="storyImg13" src="src/img/imagem 13.jpg" alt="Imagem 13" />
+        <img id="storyImg14" src="src/img/imagem 14.jpg" alt="Imagem 14" />
+        <img id="storyImg15" src="src/img/imagem 15.jpg" alt="Imagem 15" />
+        <img id="storyImg16" src="src/img/imagem 16.jpg" alt="Imagem 16" />
+        <img id="storyImg17" src="src/img/imagem 17.jpg" alt="Imagem 17" />
+        <img id="storyImg18" src="src/img/imagem 18.jpg" alt="Imagem 18" />
+        <img id="storyImg19" src="src/img/imagem 19.jpg" alt="Imagem 19" />
+        <img id="storyImg20" src="src/img/imagem 20.jpg" alt="Imagem 20" />
+        <img id="storyImg21" src="src/img/imagem 21.jpeg" alt="Imagem 21" />
+      </div>
+
+      <!-- Indicadores visuais discretos ao tocar na esquerda ou direita -->
+      <div id="leftRipple" class="tap-ripple left-4" aria-hidden="true">
+        <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </div>
+      <div id="rightRipple" class="tap-ripple right-4" aria-hidden="true">
+        <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </div>
+
+      <!-- Zonas de toque: esquerda volta, direita avança -->
+      <div id="tapLeft" class="tap-zone-left" title="Toque para voltar"></div>
+      <div id="tapRight" class="tap-zone-right" title="Toque para avançar"></div>
+    </section>
+
+    <!-- Gradiente inferior -->
+    <div class="vignette-bottom"></div>
+
+    <!-- Ações inferiores -->
+    <footer class="caption-card">
+      <div class="interactive-area flex items-center justify-between text-xs text-slate-300/80 pt-1">
+        <button id="prevBtn" type="button" class="py-1.5 px-2.5 rounded-lg glass-pill hover:bg-white/15 transition">
+          ← Anterior
+        </button>
+        <span id="fileNameLabel" class="truncate max-w-[150px] text-[11px] text-slate-400"></span>
+        <button id="nextBtn" type="button" class="py-1.5 px-2.5 rounded-lg glass-pill hover:bg-white/15 transition">
+          Próximo →
+        </button>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Script principal da retrospectiva -->
+  <script src="script.js"></script>
+</body>
+</html>

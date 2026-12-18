@@ -1,0 +1,342 @@
+/* Variáveis de design e paleta noturna sofisticada */
+:root {
+--bg-deep: #070b14;
+--bg-elevated: #111827;
+--gold-accent: #e6c170;
+--gold-soft: rgba(230, 193, 112, 0.24);
+--text-primary: #f8fafc;
+--text-muted: #cbd5e1;
+--glass-bg: rgba(15, 23, 42, 0.58);
+--glass-border: rgba(255, 255, 255, 0.14);
+}
+
+html, body {
+margin: 0;
+padding: 0;
+width: 100%;
+height: 100%;
+background-color: var(--bg-deep);
+color: var(--text-primary);
+font-family: 'Inter', system-ui, -apple-system, sans-serif;
+overflow: hidden;
+user-select: none;
+-webkit-tap-highlight-color: transparent;
+}
+
+.story-shell,
+.story-shell * {
+box-sizing: border-box;
+}
+
+.font-serif-display {
+font-family: 'Playfair Display', Georgia, serif;
+}
+
+/* Fundo atmosférico com desfoque suave da foto atual */
+.ambient-backdrop {
+position: fixed;
+inset: 0;
+z-index: 0;
+background:
+radial-gradient(circle at 20% 15%, rgba(230, 193, 112, 0.14), transparent 45%),
+radial-gradient(circle at 80% 85%, rgba(56, 189, 248, 0.12), transparent 50%),
+linear-gradient(160deg, #060911 0%, #0d1526 55%, #070b14 100%);
+transition: background 0.8s ease;
+}
+
+.ambient-blur-photo {
+position: fixed;
+inset: -12%;
+z-index: 1;
+background-size: cover;
+background-position: center;
+filter: blur(42px) saturate(1.25) brightness(0.32);
+opacity: 0.72;
+transform: scale(1.08);
+transition: background-image 0.6s ease, opacity 0.6s ease;
+pointer-events: none;
+}
+
+/* Canvas de partículas e confetes no topo */
+#celebrationCanvas {
+position: fixed;
+inset: 0;
+z-index: 30;
+pointer-events: none;
+}
+
+/* Estrutura principal estilo Story */
+.story-shell {
+position: relative;
+z-index: 10;
+width: 100%;
+height: 100dvh;
+max-width: 480px;
+margin: 0 auto;
+display: flex;
+flex-direction: column;
+justify-content: space-between;
+background: rgba(7, 11, 20, 0.45);
+box-shadow: 0 0 80px rgba(0, 0, 0, 0.75);
+}
+
+@media (min-width: 640px) {
+.story-shell {
+height: min(92dvh, 860px);
+margin-top: max(12px, calc((100dvh - min(92dvh, 860px)) / 2));
+border-radius: 28px;
+border: 1px solid rgba(255, 255, 255, 0.12);
+overflow: hidden;
+}
+}
+
+/* Barras de progresso estilo Instagram Stories */
+.progress-track {
+flex: 1;
+height: 3px;
+background: rgba(255, 255, 255, 0.25);
+border-radius: 999px;
+overflow: hidden;
+cursor: pointer;
+}
+
+.progress-fill {
+height: 100%;
+width: 0%;
+background: linear-gradient(90deg, #f8fafc 0%, var(--gold-accent) 100%);
+border-radius: 999px;
+transition: width 80ms linear;
+}
+
+/* Área central de mídia */
+.media-stage {
+position: relative;
+flex: 1;
+width: 100%;
+overflow: hidden;
+display: flex;
+align-items: center;
+justify-content: center;
+}
+
+.media-frame {
+position: relative;
+width: 100%;
+height: 100%;
+display: flex;
+align-items: center;
+justify-content: center;
+opacity: 0;
+transform: scale(1.03);
+transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.media-frame.is-active {
+opacity: 1;
+transform: scale(1);
+}
+
+.media-frame img,
+.media-frame video {
+width: 100%;
+height: 100%;
+object-fit: contain;
+max-height: 100%;
+max-width: 100%;
+box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+}
+
+/* Fallback elegante quando a imagem ainda não foi carregada ou o nome difere */
+.media-fallback {
+width: 100%;
+height: 100%;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+padding: 28px;
+text-align: center;
+background: radial-gradient(circle at 50% 35%, rgba(230, 193, 112, 0.16), rgba(15, 23, 42, 0.92) 70%);
+}
+
+/* Zonas invisíveis de toque: esquerda volta, direita avança */
+.tap-zone-left,
+.tap-zone-right {
+position: absolute;
+top: 0;
+bottom: 0;
+z-index: 15;
+cursor: pointer;
+}
+
+.tap-zone-left {
+left: 0;
+width: 34%;
+}
+
+.tap-zone-right {
+right: 0;
+width: 66%;
+}
+
+/* Feedback visual sutil ao tocar na esquerda ou direita */
+.tap-ripple {
+position: absolute;
+top: 50%;
+transform: translateY(-50%) scale(0.85);
+width: 44px;
+height: 44px;
+border-radius: 999px;
+background: rgba(255, 255, 255, 0.14);
+backdrop-filter: blur(6px);
+display: flex;
+align-items: center;
+justify-content: center;
+opacity: 0;
+pointer-events: none;
+z-index: 16;
+transition: opacity 0.2s ease, transform 0.25s ease;
+}
+
+.tap-ripple.show {
+opacity: 1;
+transform: translateY(-50%) scale(1);
+}
+
+/* Gradientes superiores e inferiores para legibilidade */
+.vignette-top {
+position: absolute;
+top: 0;
+left: 0;
+right: 0;
+height: 130px;
+background: linear-gradient(to bottom, rgba(5, 8, 16, 0.85), rgba(5, 8, 16, 0));
+pointer-events: none;
+z-index: 12;
+}
+
+.vignette-bottom {
+position: absolute;
+bottom: 0;
+left: 0;
+right: 0;
+height: 180px;
+background: linear-gradient(to top, rgba(5, 8, 16, 0.92), rgba(5, 8, 16, 0));
+pointer-events: none;
+z-index: 12;
+}
+
+.glass-pill {
+background: var(--glass-bg);
+backdrop-filter: blur(12px);
+border: 1px solid var(--glass-border);
+}
+
+.gold-badge {
+background: linear-gradient(135deg, rgba(230, 193, 112, 0.28), rgba(230, 193, 112, 0.08));
+border: 1px solid rgba(230, 193, 112, 0.5);
+color: #fde68a;
+}
+
+/* Rodapé de ações sem descrições sobrepostas */
+.caption-card {
+position: relative;
+z-index: 20;
+padding: 0 14px 14px;
+pointer-events: none;
+}
+
+.caption-card .interactive-area {
+pointer-events: auto;
+}
+
+/* Capa inicial e animação de abertura ao clicar em "Abrir stories" */
+.cover-screen {
+position: absolute;
+inset: 0;
+z-index: 25;
+display: flex;
+align-items: center;
+justify-content: center;
+padding: 24px;
+background:
+radial-gradient(circle at 50% 25%, rgba(230, 193, 112, 0.22), transparent 55%),
+linear-gradient(170deg, rgba(8, 12, 22, 0.96) 0%, rgba(14, 21, 36, 0.98) 100%);
+backdrop-filter: blur(14px);
+opacity: 1;
+transform: scale(1);
+visibility: visible;
+will-change: transform, opacity, filter;
+}
+
+.cover-card {
+width: 100%;
+max-width: 344px;
+padding: 32px 24px;
+border-radius: 26px;
+background: rgba(15, 22, 38, 0.88);
+border: 1px solid rgba(230, 193, 112, 0.36);
+box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+text-align: center;
+transform-origin: center center;
+will-change: transform, opacity;
+animation: coverFloatIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cover-screen.is-opening {
+pointer-events: none;
+animation: coverScreenReveal 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.cover-screen.is-opening .cover-card {
+animation: coverCardLaunch 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.cover-screen.is-hidden {
+opacity: 0;
+visibility: hidden;
+pointer-events: none;
+}
+
+.cover-enter-btn {
+cursor: pointer;
+}
+
+@keyframes coverFloatIn {
+from {
+opacity: 0;
+transform: translateY(18px) scale(0.96);
+}
+to {
+opacity: 1;
+transform: translateY(0) scale(1);
+}
+}
+
+@keyframes coverCardLaunch {
+0% {
+opacity: 1;
+transform: translateY(0) scale(1);
+}
+45% {
+opacity: 1;
+transform: translateY(-10px) scale(1.04);
+}
+100% {
+opacity: 0;
+transform: translateY(-34px) scale(1.18);
+}
+}
+
+@keyframes coverScreenReveal {
+0% {
+opacity: 1;
+transform: scale(1);
+filter: blur(0px);
+}
+100% {
+opacity: 0;
+transform: scale(1.12);
+filter: blur(10px);
+}
+}
